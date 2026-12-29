@@ -8,7 +8,7 @@ is never changed, so before and after can be compared and the pass undone by dro
 from __future__ import annotations
 
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
 import httpx
@@ -79,27 +79,7 @@ def check_factor(model: str, document: str, factor: dict, client: httpx.Client |
 
 # ---------------------------------------------------------------- storage
 
-# Not in db.SCHEMA yet: the watcher opens the live database every cycle and nothing reads this.
-TABLE = """
-CREATE TABLE IF NOT EXISTS factor_checks (
-    document_id     INTEGER NOT NULL REFERENCES documents(id),
-    model           TEXT    NOT NULL,
-    prompt_version  INTEGER NOT NULL,  -- the extraction's
-    check_version   INTEGER NOT NULL,
-    factor          TEXT    NOT NULL,
-    quote           TEXT    NOT NULL,  -- as checked; a re-extraction with another quote is checked again
-    supported       INTEGER NOT NULL,
-    why             TEXT,              -- why it was rejected; NULL when supported
-    raw             TEXT,
-    seconds         REAL,
-    created_at      TEXT    NOT NULL,
-    PRIMARY KEY (document_id, model, prompt_version, check_version, factor)
-);
-"""
-
-
 def verdicts(con, model: str, document_id: int) -> dict[tuple[str, str], bool]:
-    con.executescript(TABLE)
     return {
         (r["factor"], r["quote"]): bool(r["supported"]) for r in con.execute(
             "SELECT factor, quote, supported FROM factor_checks WHERE document_id = ? AND model = ? "
@@ -121,7 +101,27 @@ def split(factors: list[dict], done: dict[tuple[str, str], bool]) -> tuple[list[
     return kept, rejected, unchecked
 
 
+def checked_results(con, model: str) -> dict[int, dict]:
+    """Every extraction's result without its rejected factors. What readers of factors use."""
+    done: defaultdict[int, dict] = defaultdict(dict)
+    for r in con.execute(
+        "SELECT document_id, factor, quote, supported FROM factor_checks "
+        "WHERE model = ? AND prompt_version = ? AND check_version = ?", (model, PROMPT_VERSION, CHECK_VERSION)
+    ):
+        done[r["document_id"]][(r["factor"], r["quote"])] = bool(r["supported"])
+    out = {}
+    for r in con.execute(
+        "SELECT document_id, result FROM extractions WHERE model = ? AND prompt_version = ?", (model, PROMPT_VERSION)
+    ):
+        result = json.loads(r["result"])
+        result["factors"] = split(result.get("factors") or [], done.get(r["document_id"], {}))[0]
+        out[r["document_id"]] = result
+    return out
+
+
 def _extracted(con, model: str, ids: list[int]) -> dict[int, dict]:
+    if not ids:
+        return {}
     marks = ",".join("?" * len(ids))
     return {
         r["document_id"]: dict(r) for r in con.execute(

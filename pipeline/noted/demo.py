@@ -26,7 +26,7 @@ from pathlib import Path
 from . import db, watch
 
 GAP = timedelta(hours=2)
-DERIVED = ("rulings", "extractions", "precedents", "challenges", "briefs")
+DERIVED = ("rulings", "extractions", "precedents", "challenges", "briefs", "factor_checks")
 
 
 def bursts(docs: list[dict]) -> list[list[dict]]:

@@ -186,3 +186,50 @@ def test_the_commands(con, tmp_path, monkeypatch):
     assert CliRunner().invoke(app, ["check", "--db", str(path)]).exit_code != 0
     assert CliRunner().invoke(app, ["check", "--only", "1", "--db", str(tmp_path / "no.sqlite")]).exit_code != 0
     assert not (tmp_path / "no.sqlite").exists()
+
+
+def test_every_reader_sees_checked_factors_and_the_brief_hash_agrees(con, tmp_path, monkeypatch):
+    from noted import explain, precedent, site
+
+    con.execute("UPDATE documents SET title = 'Doc 1 - Infringement - Car 1 - Causing a collision', "
+                "published_at = '2026-01-01T12:00'")
+    con.commit()
+    extracted = [tuple(r) for r in con.execute("SELECT result FROM extractions ORDER BY document_id")]
+    check.run(con, MODEL, [1], Client(YES, NO))
+    assert check.checked_results(con, MODEL) == {1: {"factors": [FIRST]}, 2: {"factors": []}}
+    assert {i.id: i.factors for i in precedent.load(con)} == {1: {"first_lap"}, 2: set()}
+    data = site.gather(con)
+    assert data["extractions"][1]["factors"] == [FIRST]
+
+    (tmp_path / "noted.sqlite").symlink_to(tmp_path / "work.sqlite")
+    monkeypatch.setenv("NOTED_DATA", str(tmp_path))
+    monkeypatch.setattr("noted.extract.unload", lambda model: None)
+    seen = {}
+
+    def write(model_input, chat):
+        seen.setdefault("inputs", []).append(model_input)
+        return explain.Brief("ok", "Car 1 hit Car 2 on the first lap.", 1)
+
+    monkeypatch.setattr(explain, "write", write)
+    monkeypatch.setattr(explain, "lint", lambda brief, source: [])  # the hash is what is under test
+    ran = CliRunner().invoke(app, ["brief", "--only", "1"])
+    assert ran.exit_code == 0, ran.output
+    assert LOST["quote"] not in seen["inputs"][0].split("reasoning turns on:")[1]
+    data = site.gather(con)
+    incident = data["index"].by_id[1]
+    assert site.brief_block(incident, data)  # empty when the brief was written from other quotes
+    assert [tuple(r) for r in con.execute("SELECT result FROM extractions ORDER BY document_id")] == extracted
+
+
+def test_the_check_command_takes_a_season_and_fails_when_a_factor_could_not_be_checked(con, tmp_path, monkeypatch):
+    con.close()
+    client = Client(YES, httpx.ConnectError("down"), NO)
+    client.close = lambda: None
+    monkeypatch.setattr(httpx, "Client", lambda **_: client)
+    monkeypatch.setattr("noted.extract.unload", lambda model: None)
+    args = ["check", "--db", str(tmp_path / "work.sqlite"), "--season"]
+    assert CliRunner().invoke(app, [*args, "2026"]).exit_code == 1
+    again = CliRunner().invoke(app, [*args, "2026"])
+    assert again.exit_code == 0 and "1 factors checked, 1 rejected" in again.output
+    none = CliRunner().invoke(app, [*args, "2019"])
+    assert none.exit_code == 0 and "0 factors checked" in none.output

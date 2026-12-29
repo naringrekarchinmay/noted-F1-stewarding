@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from .check import checked_results
 from .extract import PROMPT_VERSION
 from .rulebased import incident_from_title
 
@@ -88,16 +89,17 @@ def load(con) -> list[Incident]:
     """Every extracted ruling, with the fields precedent needs."""
     rows = con.execute(
         "SELECT d.id, d.event_id, e.name AS event, e.season, d.published_at, d.title, d.url, d.cars, "
-        "r.text, r.fields, x.result FROM extractions x "
+        "r.text, r.fields FROM extractions x "
         "JOIN documents d ON d.id = x.document_id JOIN events e ON e.id = d.event_id "
         "JOIN rulings r ON r.document_id = d.id "
         "WHERE x.model = ? AND x.prompt_version = ?",
         (MODEL, PROMPT_VERSION),
     ).fetchall()
+    results = checked_results(con, MODEL)
     out = []
     for row in rows:
         fields = json.loads(row["fields"] or "{}")
-        result = json.loads(row["result"])
+        result = results[row["id"]]
         kind = incident_from_title(row["title"]) or result.get("incident_type")
         group = "sc2_sc1_time" if _SC2.search(row["title"]) else kind
         cars = {int(c) for c in (row["cars"] or "").split(",") if c}

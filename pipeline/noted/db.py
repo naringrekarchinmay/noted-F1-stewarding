@@ -53,6 +53,22 @@ CREATE TABLE IF NOT EXISTS extractions (
     PRIMARY KEY (document_id, model, prompt_version)
 );
 
+-- The second pass over extractions.result (check.py); a factor without a row is unchecked and kept.
+CREATE TABLE IF NOT EXISTS factor_checks (
+    document_id     INTEGER NOT NULL REFERENCES documents(id),
+    model           TEXT    NOT NULL,
+    prompt_version  INTEGER NOT NULL,  -- the extraction's
+    check_version   INTEGER NOT NULL,
+    factor          TEXT    NOT NULL,
+    quote           TEXT    NOT NULL,  -- as checked; a re-extraction with another quote is checked again
+    supported       INTEGER NOT NULL,
+    why             TEXT,              -- why it was rejected; NULL when supported
+    raw             TEXT,
+    seconds         REAL,
+    created_at      TEXT    NOT NULL,
+    PRIMARY KEY (document_id, model, prompt_version, check_version, factor)
+);
+
 CREATE TABLE IF NOT EXISTS precedents (
     document_id   INTEGER NOT NULL REFERENCES documents(id),
     rank          INTEGER NOT NULL,  -- 1 = closest
