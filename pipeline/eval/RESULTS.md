@@ -52,8 +52,8 @@ uv run noted score --model rules --model qwen3.5:9b --model gemma4:e4b --detail
 The second pass (`noted check`, `noted/check.py`) asks `gemma4:e4b`, one factor at a time, whether
 the quote supports the label. Extraction is unchanged (prompt version 2). Scored on
 `dev_labels.json`: 74 rulings, 72 required and 40 optional factors, labelled by Claude, not yet
-checked by the user. **These are development numbers: the prompt was chosen on them. The gold set
-has not been scored with the check.**
+checked by the user. **These are development numbers: the prompt was chosen on them. The gold result
+is in the next section.**
 
 Versions 2 to 4 each make one change to version 1 and were written down before any of them ran.
 Version 5, the last, combines the two that removed the most false positives.
@@ -139,4 +139,20 @@ uv run noted score-factors --labels eval/dev_labels.json --db <copy>.sqlite
 
 Only the current `CHECK_VERSION` can be run this way; versions 1 to 3 and 5 were run from a
 scratch script and are recorded only here.
+
+## 2026-12-29, factor check on the gold set
+
+Target, fixed before the run: factor precision at least 0.75 and recall at least 0.60. **Passed.**
+
+One run, with check version 4 as committed (`f6e84e3`), on a copy of the database, after the prompt
+had been chosen on the development labels. 30 rulings, 40 extracted factors checked, 14 rejected.
+
+| | TP | FP | Missed | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Extraction only | 21 | 15 | 11 | 0.58 | 0.66 | 0.62 |
+| With the check | 21 | 4 | 11 | 0.84 | 0.66 | 0.74 |
+
+The gold labels were written by Claude and are not yet checked by the user. The set is small: 25
+factors are kept and scored, so one label moves precision by about 0.04. Factors marked optional
+count neither way, which is why 40 checked factors with 14 rejected do not add up to these counts.
 
