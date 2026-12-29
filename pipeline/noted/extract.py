@@ -194,15 +194,18 @@ class ModelError(RuntimeError):
     pass
 
 
-def call_model(model: str, document: str, client: httpx.Client | None = None, think: bool = False) -> tuple[dict, str, dict]:
+def call_model(
+    model: str, document: str, client: httpx.Client | None = None, think: bool = False,
+    system: str = SYSTEM, schema: dict | None = None,
+) -> tuple[dict, str, dict]:
     """One chat request to Ollama with schema-constrained output. Returns (parsed, raw text, stats)."""
     body = {
         "model": model,
         "messages": [
-            {"role": "system", "content": SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": document},
         ],
-        "format": output_schema(),
+        "format": schema or output_schema(),
         "stream": False,
         "think": think,
         "options": {"temperature": 0, "seed": 7, "num_ctx": NUM_CTX},
