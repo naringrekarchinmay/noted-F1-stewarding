@@ -1,8 +1,8 @@
 """The race-weekend watcher: one cycle of fetch, process, publish and post.
 
 Each cycle runs the existing commands in order, each of which skips work already done:
-  fetch --latest  ->  parse  ->  extract  ->  precedent --challenge  ->  brief  ->  replay (this event)
-  ->  site --votes  ->  pages deploy  ->  post new rulings to Discord.
+  fetch --latest  ->  parse  ->  extract  ->  check  ->  precedent --challenge  ->  brief
+  ->  replay (this event)  ->  site --votes  ->  pages deploy  ->  post new rulings to Discord.
 
 Rules it keeps:
   - If the FIA site refuses (fetch exits 2), it backs off for BACKOFF and does nothing else;
@@ -223,7 +223,7 @@ def cycle(con, now: datetime, *, run: Runner = run_command, model_up: Callable[[
         report.stopped = "Ollama is not answering; the model steps wait for the next cycle"
         return report
     current = ("--season", str(season))  # the backfill of older seasons runs separately
-    for step in (("extract", *current), ("precedent", "--challenge", *current), ("brief", *current)):
+    for step in (("extract", *current), ("check", *current), ("precedent", "--challenge", *current), ("brief", *current)):
         if run(noted(*step), PIPELINE) != 0:
             report.stopped = f"{step[0]} failed"
             return report
@@ -334,7 +334,7 @@ def backfill(seasons: list[int], now: datetime, run: Runner = run_command, deplo
         run(noted("parse", "--season", str(season)), PIPELINE)
         done.append(f"parse {season}")
     only = [x for s in seasons for x in ("--season", str(s))]
-    for step in (("extract", *only), ("precedent", "--challenge"), ("brief", *only)):
+    for step in (("extract", *only), ("check", *only), ("precedent", "--challenge"), ("brief", *only)):
         if run(noted(*step), PIPELINE) != 0:
             done.append(f"{step[0]} failed; run again to resume")
             return done

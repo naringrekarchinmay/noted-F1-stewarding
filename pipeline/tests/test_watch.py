@@ -43,7 +43,7 @@ class Runner:
 def test_a_full_cycle_runs_every_step_and_posts_only_the_current_events_rulings(con):
     run, sent = Runner(), []
     report = cycle(con, SATURDAY, run=run, model_up=lambda: True, post=sent.append)
-    assert run.calls == ["fetch", "parse", "extract", "precedent", "brief", "replay", "site", "deploy"]
+    assert run.calls == ["fetch", "parse", "extract", "check", "precedent", "brief", "replay", "site", "deploy"]
     assert report.posted == 1 and len(sent) == 1
     assert "Las Vegas Grand Prix" in sent[0] and "/r/20>" in sent[0] and "/r/10" not in sent[0]
     # a second cycle with nothing new does not rebuild, deploy or post again
@@ -69,6 +69,13 @@ def test_without_ollama_nothing_is_deployed_or_posted(con):
     run, sent = Runner(), []
     report = cycle(con, SATURDAY, run=run, model_up=lambda: False, post=sent.append)
     assert run.calls == ["fetch", "parse"] and sent == [] and "Ollama" in report.stopped
+
+
+def test_a_failed_factor_check_publishes_nothing(con):
+    run, sent = Runner({"check": 1}), []
+    report = cycle(con, SATURDAY, run=run, model_up=lambda: True, post=sent.append)
+    assert run.calls == ["fetch", "parse", "extract", "check"] and sent == []
+    assert report.stopped == "check failed"
 
 
 def test_without_a_channel_it_deploys_once_and_posts_when_a_channel_appears(con):
@@ -166,6 +173,8 @@ def test_backfill_runs_old_seasons_and_stops_on_a_refusal(con):
     assert steps[-2:] == ["site", "deploy"]
     assert "extract --season 2022 --season 2021" in calls and "precedent --challenge" in calls
     assert "brief --season 2022 --season 2021" in calls
+    at = calls.index("check --season 2022 --season 2021")
+    assert calls[at - 1].startswith("extract") and calls[at + 1] == "precedent --challenge"
     calls.clear()
     steps = backfill([2020, 2019], SATURDAY, run=run)
     assert steps[-1] == "fetch 2020: the FIA site refused; stopped" and len(calls) == 1
@@ -177,5 +186,5 @@ def test_the_watcher_only_processes_the_current_season(con):
     calls = []
     run_with_args = lambda cmd, cwd: calls.append(cmd[cmd.index("noted") + 1:]) or 0  # noqa: E731
     cycle(con, SATURDAY, run=run_with_args, model_up=lambda: True, post=None, deploy=False)
-    model_steps = [c for c in calls if c[0] in ("extract", "precedent", "brief")]
-    assert all(c[-2:] == ["--season", "2026"] for c in model_steps) and len(model_steps) == 3
+    model_steps = [c for c in calls if c[0] in ("extract", "check", "precedent", "brief")]
+    assert all(c[-2:] == ["--season", "2026"] for c in model_steps) and len(model_steps) == 4
