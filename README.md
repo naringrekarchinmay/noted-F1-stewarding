@@ -19,6 +19,8 @@ uv run noted fetch --season 2026 --event "Paulo"   # listings and ruling PDFs fo
 uv run noted parse                                 # PDFs to text and fields
 uv run noted extract --set gold                    # local model via Ollama (gemma4:e4b)
 uv run noted score --model rules --model gemma4:e4b --detail
+uv run noted check --only 3,5                    # second pass: does each factor's quote support it? (resumable)
+uv run noted score-factors --labels labels.json   # factor precision and recall before and after that pass
 uv run noted gold-sheet                            # eval/GOLD.md, the gold labels for checking by hand
 uv run noted status
 uv run noted show 79                               # one parsed ruling, by database id

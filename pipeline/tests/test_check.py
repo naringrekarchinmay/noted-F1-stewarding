@@ -4,8 +4,11 @@ import json
 
 import httpx
 import pytest
+from typer.testing import CliRunner
 
 from noted import check, db
+from noted.cli import app
+from noted.evaluate import score_factors, score_one, summarise
 from noted.extract import PROMPT_VERSION
 from noted.schema import FACTORS
 
@@ -133,3 +136,44 @@ def test_ids_without_an_extraction_are_reported(con):
     seen = []
     assert check.run(con, MODEL, [99], Client(), echo=seen.append)["missing"] == 1
     assert any("99" in line for line in seen)
+
+
+def test_the_gold_scorer_still_counts_the_same_way():
+    gold = {"id": 1, "incident_type": "collision", "outcome": "penalty", "penalties": [],
+            "factors": ["first_lap", "dangerous"], "factors_optional": ["sporting_consequence"]}
+    row = score_one(gold, {"factors": [FIRST, LOST, {"factor": "mitigation"}]}, [], 0.0, False)
+    assert (row.factor_tp, row.factor_fp, row.factor_fn) == (1, 1, 1)
+    assert summarise([row])["factor_precision"] == 0.5
+
+
+def test_factor_scores_before_and_after(con):
+    check.run(con, MODEL, [1, 2], Client(YES, NO))
+    labels = [
+        {"id": 1, "factors": ["first_lap", "dangerous"], "factors_optional": []},
+        {"id": 2, "factors": [], "factors_optional": []},
+        {"id": 99, "factors": ["first_lap"]},
+    ]
+    out = score_factors(labels, *check.results(con, MODEL, [r["id"] for r in labels]))
+    assert (out["rulings"], out["missing"], out["unchecked"]) == (2, [99], 0)
+    assert out["before"] == {"tp": 1, "fp": 1, "fn": 1, "precision": 0.5, "recall": 0.5, "f1": 0.5}
+    assert out["after"] == {"tp": 1, "fp": 0, "fn": 1, "precision": 1.0, "recall": 0.5, "f1": 0.67}
+
+
+def test_the_commands(con, tmp_path, monkeypatch):
+    path = tmp_path / "work.sqlite"
+    con.close()
+    client = Client(YES, NO)
+    client.close = lambda: None
+    monkeypatch.setattr(httpx, "Client", lambda **_: client)
+    monkeypatch.setattr("noted.extract.unload", lambda model: None)
+    labels = tmp_path / "labels.json"
+    labels.write_text(json.dumps({"rulings": [{"id": 1, "factors": ["first_lap"]}]}))
+    ran = CliRunner().invoke(app, ["check", "--labels", str(labels), "--db", str(path)])
+    assert ran.exit_code == 0, ran.output
+    assert "1 rejected" in ran.output
+    scored = CliRunner().invoke(app, ["score-factors", "--labels", str(labels), "--db", str(path)])
+    assert scored.exit_code == 0, scored.output
+    assert "precision" in scored.output and "0.5" in scored.output and "1.0" in scored.output
+    assert CliRunner().invoke(app, ["check", "--db", str(path)]).exit_code != 0
+    assert CliRunner().invoke(app, ["check", "--only", "1", "--db", str(tmp_path / "no.sqlite")]).exit_code != 0
+    assert not (tmp_path / "no.sqlite").exists()

@@ -244,6 +244,77 @@ def extract(
         typer.secho(f"{failed} rulings failed; run again to retry them.", fg="yellow")
 
 
+def _open_db(path: str):
+    """The live database, or a named copy of it; a mistyped path must not create an empty one."""
+    from pathlib import Path
+
+    if path and not Path(path).is_file():
+        raise typer.BadParameter(f"no database at {path}")
+    return db.connect(Path(path) if path else None)
+
+
+def _labels(path: str) -> list[dict]:
+    from pathlib import Path
+
+    return json.loads(Path(path).read_text())["rulings"]
+
+
+@app.command()
+def check(
+    only: str = typer.Option("", help="Document ids to check, comma-separated."),
+    labels: str = typer.Option("", help="Check the rulings in this labels file."),
+    model: str = typer.Option("gemma4:e4b", help="Ollama model; its extractions are the ones checked."),
+    database: str = typer.Option("", "--db", help="Database file. Default: the live one."),
+) -> None:
+    """Ask the local model whether each factor's quote supports it. Resumable; extractions are not changed."""
+    import httpx
+
+    from . import check as ck
+    from .extract import unload
+
+    ids = [int(x) for x in only.split(",") if x.strip()]
+    if labels:
+        ids += [r["id"] for r in _labels(labels)]
+    if not ids:
+        raise typer.BadParameter("name the rulings with --only or --labels")
+    con = _open_db(database)
+    client = httpx.Client(timeout=600)
+    try:
+        counts = ck.run(con, model, ids, client, typer.echo)
+    finally:
+        client.close()
+        con.close()
+        unload(model)
+    mean = counts["seconds"] / counts["checked"] if counts["checked"] else 0.0
+    typer.echo(f"{counts['checked']} factors checked, {counts['rejected']} rejected, {mean:.1f}s per factor.")
+    if counts["failed"]:
+        typer.secho(f"{counts['failed']} factors failed; run again to retry them.", fg="yellow")
+
+
+@app.command("score-factors")
+def score_factors_cmd(
+    labels: str = typer.Option(..., help='JSON: {"rulings": [{"id", "factors", "factors_optional"}]}.'),
+    model: str = typer.Option("gemma4:e4b"),
+    database: str = typer.Option("", "--db", help="Database file. Default: the live one."),
+) -> None:
+    """Factor precision and recall against a labels file, before and after the check."""
+    from . import check as ck
+    from .evaluate import score_factors
+
+    wanted = _labels(labels)
+    con = _open_db(database)
+    out = score_factors(wanted, *ck.results(con, model, [r["id"] for r in wanted]))
+    con.close()
+    typer.echo(f"{out['rulings']} labelled rulings scored")
+    if out["missing"]:
+        typer.secho(f"not extracted, left out: {', '.join(map(str, out['missing']))}", fg="yellow")
+    if out["unchecked"]:
+        typer.secho(f"{out['unchecked']} factors not checked yet; 'after' keeps them", fg="yellow")
+    typer.echo(f"\n{'':<10}{'before':>8}{'after':>8}")
+    for key in out["before"]:
+        typer.echo(f"{key:<10}{out['before'][key]:>8}{out['after'][key]:>8}")
+
+
 @app.command()
 def score(
     model: list[str] = typer.Option(["rules"], help="Models to score; repeat for several."),
