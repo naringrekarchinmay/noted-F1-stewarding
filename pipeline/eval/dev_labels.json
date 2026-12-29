@@ -1,0 +1,764 @@
+{
+ "about": "Development labels for the factor check: labelled by Claude on 2026-12-29 without seeing model output, not checked by the user, 34 existing tuning rulings plus 40 random on-track rulings drawn from those the local model had typed as on-track, excluding gold and precedent-check rulings.",
+ "rulings": [
+  {
+   "id": 3993,
+   "factors": [
+    "right_to_corner"
+   ],
+   "factors_optional": [
+    "first_lap",
+    "evasive_action"
+   ],
+   "evidence": {
+    "right_to_corner": "did not allow Car 20 “a fair and acceptable width..from the apex to the exit of the corner”"
+   }
+  },
+  {
+   "id": 10232,
+   "factors": [
+    "precedent"
+   ],
+   "factors_optional": [
+    "guideline_penalty"
+   ],
+   "evidence": {
+    "precedent": "The penalty is the standard penalty for this offence."
+   }
+  },
+  {
+   "id": 6528,
+   "factors": [
+    "minimal_impact"
+   ],
+   "factors_optional": [
+    "regulation_interpretation",
+    "sporting_consequence"
+   ],
+   "evidence": {
+    "minimal_impact": "did not rise to the level of “unnecessarily impeding”"
+   }
+  },
+  {
+   "id": 143,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 21,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 96,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 19,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 8744,
+   "factors": [
+    "team_responsibility"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "team_responsibility": "The team failed to inform the driver of Car 55 about Car 77 closing in on a flying lap"
+   }
+  },
+  {
+   "id": 48,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8a"
+   }
+  },
+  {
+   "id": 10201,
+   "factors": [
+    "team_responsibility",
+    "mitigation"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "team_responsibility": "was a wrong interpretation by the team engineer",
+    "mitigation": "The Stewards consider this to be a reasonable mitigating circumstance"
+   }
+  },
+  {
+   "id": 5530,
+   "factors": [
+    "minimal_impact"
+   ],
+   "factors_optional": [
+    "sporting_consequence",
+    "benefit_of_doubt"
+   ],
+   "evidence": {
+    "minimal_impact": "he may have lost a tenth and a half in terms of time"
+   }
+  },
+  {
+   "id": 6818,
+   "factors": [
+    "no_one_to_blame"
+   ],
+   "factors_optional": [
+    "minimal_impact"
+   ],
+   "evidence": {
+    "no_one_to_blame": "We consider no driver was predominantly to blame."
+   }
+  },
+  {
+   "id": 141,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 99,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 8528,
+   "factors": [
+    "conditions",
+    "mitigation",
+    "precedent"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "conditions": "particularly having regard to the damp conditions",
+    "mitigation": "would have imposed a 5 second time penalty rather than the usual 10 second time penalty taking into account",
+    "precedent": "the usual 10 second time penalty"
+   }
+  },
+  {
+   "id": 98,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 117,
+   "factors": [
+    "team_responsibility"
+   ],
+   "factors_optional": [
+    "mitigation"
+   ],
+   "evidence": {
+    "team_responsibility": "the removed front left wheel was held too close to the car"
+   }
+  },
+  {
+   "id": 22,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 20,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 233,
+   "factors": [
+    "no_advantage"
+   ],
+   "factors_optional": [
+    "guideline_penalty"
+   ],
+   "evidence": {
+    "no_advantage": "aborted his lap in order not to gain a sporting advantage"
+   }
+  },
+  {
+   "id": 8937,
+   "factors": [
+    "mitigation"
+   ],
+   "factors_optional": [
+    "guideline_penalty"
+   ],
+   "evidence": {
+    "mitigation": "In the circumstances, the Stewards considered that a Warning was the appropriate penalty."
+   }
+  },
+  {
+   "id": 6173,
+   "factors": [],
+   "factors_optional": [
+    "dangerous",
+    "regulation_interpretation",
+    "no_one_to_blame"
+   ],
+   "evidence": {}
+  },
+  {
+   "id": 46,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8a"
+   }
+  },
+  {
+   "id": 693,
+   "factors": [
+    "no_advantage",
+    "mitigation",
+    "precedent"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "no_advantage": "No sporting advantage was gained.",
+    "mitigation": "In view of the mitigating circumstances",
+    "precedent": "consistent with previous similar incidents"
+   }
+  },
+  {
+   "id": 4107,
+   "factors": [
+    "mitigation",
+    "precedent"
+   ],
+   "factors_optional": [
+    "conditions"
+   ],
+   "evidence": {
+    "mitigation": "the Stewards believe there is further mitigation",
+    "precedent": "This was a very similar case to the decision of this panel of Stewards regarding Charles Leclerc"
+   }
+  },
+  {
+   "id": 1039,
+   "factors": [],
+   "factors_optional": [
+    "dangerous"
+   ],
+   "evidence": {}
+  },
+  {
+   "id": 104,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "therefore required to start the race from the pit lane per article 40.9"
+   }
+  },
+  {
+   "id": 226,
+   "factors": [],
+   "factors_optional": [
+    "guideline_penalty"
+   ],
+   "evidence": {}
+  },
+  {
+   "id": 50,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8a"
+   }
+  },
+  {
+   "id": 27,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8b"
+   }
+  },
+  {
+   "id": 1391,
+   "factors": [
+    "sporting_consequence"
+   ],
+   "factors_optional": [
+    "right_to_corner"
+   ],
+   "evidence": {
+    "sporting_consequence": "Car 12 lost two positions as a result."
+   }
+  },
+  {
+   "id": 3716,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 6817,
+   "factors": [
+    "no_one_to_blame"
+   ],
+   "factors_optional": [
+    "minimal_impact"
+   ],
+   "evidence": {
+    "no_one_to_blame": "We consider no driver was predominantly to blame."
+   }
+  },
+  {
+   "id": 5917,
+   "factors": [
+    "evasive_action",
+    "dangerous",
+    "team_responsibility",
+    "conditions"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "evasive_action": "Car 2 had to take evasive action by going off the track to avoid a collision",
+    "dangerous": "there would have been a serious, high speed crash",
+    "team_responsibility": "That was a serious failure on the part of the team",
+    "conditions": "where driver visibility is impaired"
+   }
+  },
+  {
+   "id": 248,
+   "factors": [
+    "no_one_to_blame"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "no_one_to_blame": "none of the Drivers were predominantly to blame"
+   }
+  },
+  {
+   "id": 632,
+   "factors": [
+    "precedent"
+   ],
+   "factors_optional": [
+    "regulation_interpretation"
+   ],
+   "evidence": {
+    "precedent": "The Stewards consistently regard such an action as a discernible reduction of speed"
+   }
+  },
+  {
+   "id": 399,
+   "factors": [
+    "mitigation",
+    "minimal_impact"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "mitigation": "In mitigation of penalty",
+    "minimal_impact": "Car 44 was unaffected by the incident"
+   }
+  },
+  {
+   "id": 90,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 272,
+   "factors": [
+    "right_to_corner"
+   ],
+   "factors_optional": [
+    "evasive_action",
+    "regulation_interpretation"
+   ],
+   "evidence": {
+    "right_to_corner": "the Driving Standards Guidelines provide that if a car is “forced off”"
+   }
+  },
+  {
+   "id": 10086,
+   "factors": [
+    "team_responsibility",
+    "minimal_impact"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "team_responsibility": "There was no warning to the driver from the team.",
+    "minimal_impact": "slightly impeded Car 27"
+   }
+  },
+  {
+   "id": 5719,
+   "factors": [
+    "sporting_consequence"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "sporting_consequence": "Car 22 retired after the collision."
+   }
+  },
+  {
+   "id": 1368,
+   "factors": [
+    "evasive_action"
+   ],
+   "factors_optional": [
+    "minimal_impact",
+    "regulation_interpretation"
+   ],
+   "evidence": {
+    "evasive_action": "had to take evasive action"
+   }
+  },
+  {
+   "id": 4120,
+   "factors": [
+    "no_advantage",
+    "mitigation"
+   ],
+   "factors_optional": [
+    "conditions"
+   ],
+   "evidence": {
+    "no_advantage": "no competitive advantage was gained",
+    "mitigation": "the Stewards consider this as strong mitigation"
+   }
+  },
+  {
+   "id": 1108,
+   "factors": [
+    "no_one_to_blame"
+   ],
+   "factors_optional": [
+    "dangerous",
+    "minimal_impact"
+   ],
+   "evidence": {
+    "no_one_to_blame": "neither driver was wholly or predominantly to blame"
+   }
+  },
+  {
+   "id": 9077,
+   "factors": [
+    "evasive_action",
+    "team_responsibility",
+    "precedent"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "evasive_action": "requiring the driver of Car 81 to take evasive action",
+    "team_responsibility": "the release was the result of an error of judgement by the team",
+    "precedent": "Consistent with previous similar incidents during qualifying sessions"
+   }
+  },
+  {
+   "id": 100,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 26,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8b"
+   }
+  },
+  {
+   "id": 400,
+   "factors": [
+    "precedent"
+   ],
+   "factors_optional": [
+    "guideline_penalty",
+    "mitigation"
+   ],
+   "evidence": {
+    "precedent": "consistent with previous start incidents"
+   }
+  },
+  {
+   "id": 91,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 833,
+   "factors": [
+    "right_to_corner",
+    "no_one_to_blame"
+   ],
+   "factors_optional": [
+    "position_given_back"
+   ],
+   "evidence": {
+    "right_to_corner": "had the right to the racing line",
+    "no_one_to_blame": "both contributed to the incident"
+   }
+  },
+  {
+   "id": 6377,
+   "factors": [
+    "right_to_corner"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "right_to_corner": "Applying the 2023 Driving Standard Guidelines for overtaking on the outside of a corner"
+   }
+  },
+  {
+   "id": 206,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 10146,
+   "factors": [
+    "precedent"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "precedent": "at a previous event (Canada 2025) Race Control had advised"
+   }
+  },
+  {
+   "id": 3,
+   "factors": [
+    "dangerous",
+    "conditions",
+    "team_responsibility"
+   ],
+   "factors_optional": [
+    "evasive_action"
+   ],
+   "evidence": {
+    "dangerous": "resulted in a potentially unsafe situation",
+    "conditions": "momentarily lost control on the slippery surface",
+    "team_responsibility": "The team acknowledged that this release could have been handled better"
+   }
+  },
+  {
+   "id": 5601,
+   "factors": [
+    "dangerous"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "dangerous": "is considered dangerous during the session"
+   }
+  },
+  {
+   "id": 6649,
+   "factors": [
+    "sporting_consequence",
+    "regulation_interpretation"
+   ],
+   "factors_optional": [
+    "minimal_impact",
+    "no_one_to_blame"
+   ],
+   "evidence": {
+    "sporting_consequence": "Car 77 had to abort his lap",
+    "regulation_interpretation": "Article 37.5 required that the car not be “unnecessarily” impeded by another car"
+   }
+  },
+  {
+   "id": 6512,
+   "factors": [],
+   "factors_optional": [
+    "right_to_corner"
+   ],
+   "evidence": {}
+  },
+  {
+   "id": 205,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 142,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 5600,
+   "factors": [],
+   "factors_optional": [
+    "minimal_impact"
+   ],
+   "evidence": {}
+  },
+  {
+   "id": 4534,
+   "factors": [
+    "no_advantage",
+    "mitigation"
+   ],
+   "factors_optional": [
+    "guideline_penalty"
+   ],
+   "evidence": {
+    "no_advantage": "no significant sporting advantage was gained",
+    "mitigation": "therefore impose the least severe penalty"
+   }
+  },
+  {
+   "id": 5,
+   "factors": [
+    "evasive_action"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "evasive_action": "LEC was forced to brake and take evasive action"
+   }
+  },
+  {
+   "id": 240,
+   "factors": [
+    "no_advantage"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "no_advantage": "no sporting advantage was gained"
+   }
+  },
+  {
+   "id": 68,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8b"
+   }
+  },
+  {
+   "id": 179,
+   "factors": [
+    "minimal_impact",
+    "regulation_interpretation"
+   ],
+   "factors_optional": [
+    "sporting_consequence"
+   ],
+   "evidence": {
+    "minimal_impact": "the Stewards consider this is different to “impeding”",
+    "regulation_interpretation": "the Stewards consider this is different to “impeding” and in particular, “unnecessarily impeding”"
+   }
+  },
+  {
+   "id": 856,
+   "factors": [
+    "dangerous"
+   ],
+   "factors_optional": [
+    "mitigation",
+    "team_responsibility"
+   ],
+   "evidence": {
+    "dangerous": "interfere with the driver’s ability to fully control the car"
+   }
+  },
+  {
+   "id": 1055,
+   "factors": [
+    "right_to_corner"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "right_to_corner": "without leaving a car width space for GAS"
+   }
+  },
+  {
+   "id": 8029,
+   "factors": [
+    "evasive_action"
+   ],
+   "factors_optional": [
+    "regulation_interpretation"
+   ],
+   "evidence": {
+    "evasive_action": "Car 44 having to take evasive action to avoid a collision"
+   }
+  },
+  {
+   "id": 996,
+   "factors": [
+    "right_to_corner"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "right_to_corner": "did not have its front axle ahead of the front axle of Car 43 at the apex as required by the Driving Standards Guidelines"
+   }
+  },
+  {
+   "id": 94,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  },
+  {
+   "id": 246,
+   "factors": [
+    "no_advantage"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "no_advantage": "no sporting advantage was gained"
+   }
+  },
+  {
+   "id": 44,
+   "factors": [
+    "guideline_penalty"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "guideline_penalty": "The penalty is imposed in accordance with Article B8.2.8a"
+   }
+  },
+  {
+   "id": 4314,
+   "factors": [
+    "position_given_back",
+    "no_advantage"
+   ],
+   "factors_optional": [],
+   "evidence": {
+    "position_given_back": "the driver gave back the position to Car 4",
+    "no_advantage": "no lasting advantage was gained"
+   }
+  },
+  {
+   "id": 97,
+   "factors": [],
+   "factors_optional": [],
+   "evidence": {}
+  }
+ ]
+}

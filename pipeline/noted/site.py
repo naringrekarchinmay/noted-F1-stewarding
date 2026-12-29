@@ -17,7 +17,8 @@ from html import escape
 from pathlib import Path
 
 from . import db, explain, rules
-from .precedent import Index, Incident, _weight, describe, load, main_penalty
+from .check import checked_results
+from .precedent import MODEL, Index, Incident, _weight, describe, load, main_penalty
 
 ASSETS = Path(__file__).with_name("site_assets")
 SESSION_ORDER = ["FP1", "FP2", "FP3", "Sprint Qualifying", "Sprint", "Qualifying", "Race", "Other"]
@@ -134,10 +135,7 @@ def gather(con) -> dict:
         r["document_id"]: (json.loads(r["fields"] or "{}"), r["text"] or "")
         for r in con.execute("SELECT document_id, fields, text FROM rulings")
     }
-    extractions = {
-        r["document_id"]: json.loads(r["result"])
-        for r in con.execute("SELECT document_id, result FROM extractions WHERE model = 'gemma4:e4b' AND prompt_version = 2")
-    }
+    extractions = checked_results(con, MODEL)
     precedents: dict[int, list[tuple[int, str]]] = defaultdict(list)
     for r in con.execute("SELECT document_id, precedent_id, comparison FROM precedents ORDER BY document_id, rank"):
         precedents[r["document_id"]].append((r["precedent_id"], r["comparison"]))
@@ -454,7 +452,7 @@ def ruling_page(i: Incident, data: dict, replay: dict | None) -> str:
   {facts}
   {replay_html}
   {answer}
-  {'<p class="note note--machine field--hidden">Highlighted: the reasons the stewards cited, found by a local model; every highlight is their exact words, but the label on it is automatic and right about six times in ten.</p>' if factors else ''}
+  {'<p class="note note--machine field--hidden">Highlighted: the reasons the stewards cited, found by a local model; every highlight is their exact words, but the label on it is automatic. In a small test, 21 of 25 labels were right; no person has checked the test’s answers yet.</p>' if factors else ''}
   {prec}
   <p class="source"><a href="{escape(i.url)}">Original FIA document (PDF)</a></p>
 </article>"""

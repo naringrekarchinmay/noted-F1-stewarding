@@ -244,6 +244,84 @@ def extract(
         typer.secho(f"{failed} rulings failed; run again to retry them.", fg="yellow")
 
 
+def _open_db(path: str):
+    """The live database, or a named copy of it; a mistyped path must not create an empty one."""
+    from pathlib import Path
+
+    if path and not Path(path).is_file():
+        raise typer.BadParameter(f"no database at {path}")
+    return db.connect(Path(path) if path else None)
+
+
+def _labels(path: str) -> list[dict]:
+    from pathlib import Path
+
+    return json.loads(Path(path).read_text())["rulings"]
+
+
+@app.command()
+def check(
+    only: str = typer.Option("", help="Document ids to check, comma-separated."),
+    labels: str = typer.Option("", help="Check the rulings in this labels file."),
+    season: list[int] = typer.Option([], help="Check every extracted ruling of these seasons (the watcher passes the current one)."),
+    model: str = typer.Option("gemma4:e4b", help="Ollama model; its extractions are the ones checked."),
+    database: str = typer.Option("", "--db", help="Database file. Default: the live one."),
+) -> None:
+    """Ask the local model whether each factor's quote supports it. Resumable; extractions are not changed."""
+    import httpx
+
+    from . import check as ck
+    from .extract import PROMPT_VERSION, unload
+
+    ids = [int(x) for x in only.split(",") if x.strip()]
+    if labels:
+        ids += [r["id"] for r in _labels(labels)]
+    if not (ids or season):
+        raise typer.BadParameter("name the rulings with --only, --labels or --season")
+    con = _open_db(database)
+    if season:
+        ids += [r[0] for r in con.execute(
+            "SELECT x.document_id FROM extractions x JOIN documents d ON d.id = x.document_id "
+            "JOIN events e ON e.id = d.event_id WHERE x.model = ? AND x.prompt_version = ? AND e.season IN (%s) "
+            "ORDER BY x.document_id" % ",".join("?" * len(season)), (model, PROMPT_VERSION, *season))]
+    client = httpx.Client(timeout=600)
+    try:
+        counts = ck.run(con, model, ids, client, typer.echo)
+    finally:
+        client.close()
+        con.close()
+        unload(model)
+    mean = counts["seconds"] / counts["checked"] if counts["checked"] else 0.0
+    typer.echo(f"{counts['checked']} factors checked, {counts['rejected']} rejected, {mean:.1f}s per factor.")
+    if counts["failed"]:
+        typer.secho(f"{counts['failed']} factors failed; run again to retry them.", fg="yellow")
+        raise typer.Exit(1)  # an unchecked factor is shown, so the watcher must not publish past it
+
+
+@app.command("score-factors")
+def score_factors_cmd(
+    labels: str = typer.Option(..., help='JSON: {"rulings": [{"id", "factors", "factors_optional"}]}.'),
+    model: str = typer.Option("gemma4:e4b"),
+    database: str = typer.Option("", "--db", help="Database file. Default: the live one."),
+) -> None:
+    """Factor precision and recall against a labels file, before and after the check."""
+    from . import check as ck
+    from .evaluate import score_factors
+
+    wanted = _labels(labels)
+    con = _open_db(database)
+    out = score_factors(wanted, *ck.results(con, model, [r["id"] for r in wanted]))
+    con.close()
+    typer.echo(f"{out['rulings']} labelled rulings scored")
+    if out["missing"]:
+        typer.secho(f"not extracted, left out: {', '.join(map(str, out['missing']))}", fg="yellow")
+    if out["unchecked"]:
+        typer.secho(f"{out['unchecked']} factors not checked yet; 'after' keeps them", fg="yellow")
+    typer.echo(f"\n{'':<10}{'before':>8}{'after':>8}")
+    for key in out["before"]:
+        typer.echo(f"{key:<10}{out['before'][key]:>8}{out['after'][key]:>8}")
+
+
 @app.command()
 def score(
     model: list[str] = typer.Option(["rules"], help="Models to score; repeat for several."),
@@ -377,12 +455,13 @@ def brief(
     import httpx
 
     from . import explain
+    from .check import checked_results
     from .extract import PROMPT_VERSION, ModelError, unload
     from .rulebased import incident_from_title
 
     con = db.connect()
     rows = con.execute(
-        "SELECT d.id, d.title, r.text, r.fields, x.result, e.season FROM extractions x "
+        "SELECT d.id, d.title, r.text, r.fields, e.season FROM extractions x "
         "JOIN documents d ON d.id = x.document_id JOIN events e ON e.id = d.event_id "
         "JOIN rulings r ON r.document_id = d.id WHERE x.model = ? AND x.prompt_version = ? "
         "ORDER BY e.season DESC, e.position, d.id",
@@ -397,9 +476,10 @@ def brief(
             "SELECT document_id, input_hash FROM briefs WHERE model = ? AND prompt_version = ?",
             (explain.MODEL, explain.PROMPT_VERSION))
     }
+    results = checked_results(con, explain.MODEL)
     todo = []
     for r in rows:
-        fields, result = json.loads(r["fields"] or "{}"), json.loads(r["result"])
+        fields, result = json.loads(r["fields"] or "{}"), results[r["id"]]
         if (incident_from_title(r["title"]) or result.get("incident_type")) in explain.SKIP_TYPES:
             continue
         quotes = [f["quote"] for f in result.get("factors") or []]

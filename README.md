@@ -10,7 +10,7 @@ Being built as a free, local version: rule-based parsing, a local model through 
 
 Day 1: fetching the FIA listings, classifying documents by title, and parsing stewards' rulings into fields with their positions in the source text.
 
-Day 2: fixed vocabularies (`pipeline/noted/schema.py`), rule-based penalties, a 30-ruling gold set, and the local-model extraction step with quote checks. `gemma4:e4b` was chosen over `qwen3.5:9b`; see `pipeline/eval/RESULTS.md`. Factor precision (0.58) is the open problem.
+Day 2: fixed vocabularies (`pipeline/noted/schema.py`), rule-based penalties, a 30-ruling gold set, and the local-model extraction step with quote checks. `gemma4:e4b` was chosen over `qwen3.5:9b`; see `pipeline/eval/RESULTS.md`. A second pass now asks the model whether each quote supports its factor, which raised factor precision on the gold set from 0.58 to 0.84 with recall unchanged at 0.66 (30 rulings, labelled by Claude, not yet checked by a person).
 
 ```bash
 cd pipeline
@@ -19,6 +19,8 @@ uv run noted fetch --season 2026 --event "Paulo"   # listings and ruling PDFs fo
 uv run noted parse                                 # PDFs to text and fields
 uv run noted extract --set gold                    # local model via Ollama (gemma4:e4b)
 uv run noted score --model rules --model gemma4:e4b --detail
+uv run noted check --season 2026                 # second pass: does each factor's quote support it? (resumable)
+uv run noted score-factors --labels eval/dev_labels.json   # factor precision and recall before and after that pass
 uv run noted gold-sheet                            # eval/GOLD.md, the gold labels for checking by hand
 uv run noted status
 uv run noted show 79                               # one parsed ruling, by database id
@@ -42,7 +44,7 @@ Day 6: rules. `uv run noted rules` splits the current rulebooks into articles (`
 
 Day 6: publish. The site is live for friends at https://noted-206.pages.dev, behind Cloudflare Access (allowed emails sign in with a one-time PIN), on the free plans. `cloudflare/` holds the Pages Function for steward-mode votes (`/api/votes`, D1 `noted-votes`), its schema and tests, and `DEPLOY.md` with the update steps. Build with `uv run noted site --votes` for the deploy; without the flag, picks stay in each browser's localStorage.
 
-Day 7: race weekends. `uv run noted watch` runs one cycle: fetch the latest event, parse, extract, precedent (with the model check), brief, replays for the new rulings, `site --votes`, deploy, then a Discord post naming each new ruling and its link (never the decision). It backs off for six hours if the FIA site refuses, waits for the next cycle if Ollama is down, posts each ruling once, and runs Thursday to Monday only unless `--force`. Put the Discord webhook URL in `data/discord-webhook.txt`. `uv run noted watch-plist` prints the launchd job (every 15 minutes); it is installed as `~/Library/LaunchAgents/com.noted.watch.plist` and logs to `data/watch.log`. To stop it: `launchctl bootout gui/$(id -u)/com.noted.watch` and delete the plist. The watcher redeploys only when the current event has a ruling the last deploy did not show. `uv run noted demo-weekend` replays a past weekend through it on a copy (`pipeline/eval/DEMO.md`). The site has a consistency ledger (`ledger.html`): for each kind of incident and season, the rulings, the share penalised, the usual decision and how the three closest earlier rulings were punished.
+Day 7: race weekends. `uv run noted watch` runs one cycle: fetch the latest event, parse, extract, check, precedent (with the model check), brief, replays for the new rulings, `site --votes`, deploy, then a Discord post naming each new ruling and its link (never the decision). It backs off for six hours if the FIA site refuses, waits for the next cycle if Ollama is down or a factor could not be checked, posts each ruling once, and runs Thursday to Monday only unless `--force`. Put the Discord webhook URL in `data/discord-webhook.txt`. `uv run noted watch-plist` prints the launchd job (every 15 minutes); it is installed as `~/Library/LaunchAgents/com.noted.watch.plist` and logs to `data/watch.log`. To stop it: `launchctl bootout gui/$(id -u)/com.noted.watch` and delete the plist. The watcher redeploys only when the current event has a ruling the last deploy did not show. `uv run noted demo-weekend` replays a past weekend through it on a copy (`pipeline/eval/DEMO.md`). The site has a consistency ledger (`ledger.html`): for each kind of incident and season, the rulings, the share penalised, the usual decision and how the three closest earlier rulings were punished.
 
 Close memory-heavy apps before a model run: with swap full the model runs about seven times slower.
 

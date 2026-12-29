@@ -32,6 +32,18 @@ def _penalty_keys(items: list[dict], with_car: bool) -> Counter:
     return Counter(keys)
 
 
+def _factor_sets(gold: dict, factors: list[dict]) -> tuple[set[str], set[str]]:
+    """(wanted, reported); an optional factor counts neither way."""
+    optional = set(gold.get("factors_optional", []))
+    return set(gold["factors"]), {f["factor"] for f in factors} - optional
+
+
+def _prf(tp: int, fp: int, fn: int) -> tuple[float, float, float]:
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    return precision, recall, 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+
+
 @dataclass
 class Row:
     id: int
@@ -62,9 +74,7 @@ def score_one(gold: dict, result: dict, dropped: list, seconds: float, narrative
     penalties_ok = _penalty_keys(result.get("penalties") or [], with_car) == _penalty_keys(gold["penalties"], with_car)
     if not penalties_ok:
         misses.append(f"penalties {result.get('penalties')}")
-    want = set(gold["factors"])
-    optional = set(gold.get("factors_optional", []))
-    got = {f["factor"] for f in result.get("factors") or []} - optional
+    want, got = _factor_sets(gold, result.get("factors") or [])
     if got - want:
         misses.append("extra factors " + ", ".join(sorted(got - want)))
     if want - got:
@@ -93,9 +103,7 @@ def summarise(rows: list[Row]) -> dict:
     tp = sum(r.factor_tp for r in rows)
     fp = sum(r.factor_fp for r in rows)
     fn = sum(r.factor_fn for r in rows)
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    recall = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    precision, recall, f1 = _prf(tp, fp, fn)
     claims = sum(r.kept + r.dropped for r in rows)
     on_track = [r for r in rows if r.on_track]
     narrative = [r for r in rows if r.narrative]
@@ -120,3 +128,26 @@ def _f1(rows: list[Row]) -> float:
     fp = sum(r.factor_fp for r in rows)
     fn = sum(r.factor_fn for r in rows)
     return round(2 * tp / (2 * tp + fp + fn), 2) if tp else 0.0
+
+
+def score_factors(labels: list[dict], factors: dict[int, list[dict]], verdicts: dict[int, dict]) -> dict:
+    """Factor precision and recall before and after the check, over the labelled rulings that were extracted."""
+    from .check import split
+
+    totals = {"before": [0, 0, 0], "after": [0, 0, 0]}
+    missing, unchecked = [], 0
+    for label in labels:
+        if label["id"] not in factors:
+            missing.append(label["id"])
+            continue
+        kept, _, left = split(factors[label["id"]], verdicts[label["id"]])
+        unchecked += len(left)
+        for stage, reported in (("before", factors[label["id"]]), ("after", kept)):
+            want, got = _factor_sets(label, reported)
+            for n, count in enumerate((len(got & want), len(got - want), len(want - got))):
+                totals[stage][n] += count
+    out: dict = {"rulings": len(labels) - len(missing), "missing": missing, "unchecked": unchecked}
+    for stage, (tp, fp, fn) in totals.items():
+        precision, recall, f1 = (round(x, 2) for x in _prf(tp, fp, fn))
+        out[stage] = {"tp": tp, "fp": fp, "fn": fn, "precision": precision, "recall": recall, "f1": f1}
+    return out
