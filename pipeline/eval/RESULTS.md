@@ -64,8 +64,22 @@ Version 5, the last, combines the two that removed the most false positives.
 | 1 | first prompt, true or false | 41 | 13 | 31 | 0.759 | 0.569 | 0.651 | 1.2 |
 | 2 | 1 plus a one-sentence reason before the verdict | 38 | 6 | 34 | 0.864 | 0.528 | 0.655 | 2.2 |
 | 3 | 1 plus what does not count as the stewards' own consideration | 40 | 10 | 32 | 0.800 | 0.556 | 0.656 | 1.2 |
-| **4** | 1 plus clarified definitions for six factors | **41** | **9** | **31** | **0.820** | **0.569** | **0.672** | **1.2** |
+| **4** | 1 plus clarified definitions for six factors | **41** | **9** | **31** | **0.820** | **0.569** | **0.672** | **1.1** |
 | 5 | 2 plus 4 | 38 | 6 | 34 | 0.864 | 0.528 | 0.655 | 2.2 |
+
+The text each unchosen version appended to the version 1 system prompt. Versions 2 and 5 also put a
+`reason` string before `supported` in the reply schema.
+
+Versions 2 and 5:
+
+> First give reason: one short sentence saying what the quoted words state and whether that is what the definition describes. Then give supported.
+
+Version 3:
+
+> A factor is a consideration the stewards themselves weigh. These are not enough on their own: the decision or outcome (such as taking no further action), an account of what a car, driver or team did, what a party said at the hearing without the stewards adopting it, or a finding that answers a different question from the factor's.
+
+The choice is sensitive to single labels. With 1055 `right_to_corner` (a move on a straight) counted
+as optional instead of required, version 2 would become eligible and win (38 TP, 6 FP).
 
 **Choice: version 4.** The rule was fixed beforehand: highest precision among versions with recall
 of at least 0.60, or, if extraction alone is below 0.60, losing no more than 0.06 against it.
