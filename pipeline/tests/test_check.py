@@ -84,6 +84,15 @@ def test_the_call_is_constrained_and_carries_definition_quote_and_ruling():
     assert TEXT in user and FIRST["quote"] in user and FACTORS["first_lap"] in user
 
 
+def test_the_check_has_its_own_clarified_definitions_and_leaves_the_vocabulary_alone():
+    client = Client(YES)
+    check.check_factor(MODEL, TEXT, {**FIRST, "factor": "no_advantage"}, client)
+    user = client.bodies[0]["messages"][1]["content"]
+    assert check.CHECK_VERSION == 4
+    assert "Keeping a position" in user and "Keeping a position" not in FACTORS["no_advantage"]
+    assert set(check.CLARIFIED) <= set(FACTORS)
+
+
 @pytest.mark.parametrize("reply", ["yes", "{}", '{"supported": "false"}', '{"supported": null}', "[false]"])
 def test_an_unusable_reply_is_an_error_not_a_rejection(reply):
     with pytest.raises(check.ModelError):

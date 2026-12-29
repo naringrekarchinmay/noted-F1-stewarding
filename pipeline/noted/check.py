@@ -18,13 +18,24 @@ from .schema import FACTORS
 
 # ---------------------------------------------------------------- the prompt
 
-CHECK_VERSION = 1  # bump on any change to the prompt, schema or what the model is shown
+CHECK_VERSION = 4  # bump on any change to the prompt, schema or what the model is shown; see eval/RESULTS.md
 
 SYSTEM = """You check one label on a decision of the FIA Formula 1 stewards.
 
 You are given the ruling, one factor with its definition, and a quote from the ruling that was offered as evidence for the factor.
 
 Answer supported: true only if the quoted words, read in the context of the ruling, state what the factor's definition describes. The quote being genuine, or being about the same incident, is not enough. Answer false if the quote is about something else, says the opposite, or if the factor would have to be guessed or inferred from facts the stewards did not give as a consideration."""
+
+# Definitions the model misread, spelled out for this pass only: schema.FACTORS is part of the
+# extraction prompt and stays as it is.
+CLARIFIED = {
+    "no_one_to_blame": "the stewards found that no driver was wholly or predominantly to blame for an incident. Taking no further action, or finding that one driver's conduct was not an offence, is not this",
+    "no_advantage": "the stewards say that no sporting or competitive advantage was gained. Keeping a position, or being unable to avoid an incident, is not by itself this",
+    "guideline_penalty": "the stewards say that the penalty, or the absence of one, is what the regulations or penalty guidelines fix for this offence. Citing a rule about what counts as an offence is not this",
+    "team_responsibility": "an error by the team, or its failure to warn the driver, contributed to the incident. A team that warned its driver as it should is not this",
+    "minimal_impact": "the effect on another car was small, or too small to amount to an offence. It is about another car, not about how carefully a driver behaved",
+    "right_to_corner": "two cars fighting for a corner: which one had the right to it or to racing room under the Driving Standards Guidelines, including which was entitled to overtake or to be given room",
+}
 
 SCHEMA = {"type": "object", "properties": {"supported": {"type": "boolean"}}, "required": ["supported"]}
 
@@ -57,7 +68,7 @@ def context(title: str, fields: dict, text: str, factor: dict) -> str:
 def check_factor(model: str, document: str, factor: dict, client: httpx.Client | None = None) -> tuple[bool, str, float]:
     """Returns (supported, raw reply, seconds). Raises rather than guess a verdict."""
     question = QUESTION.format(
-        document=document, factor=factor["factor"], definition=FACTORS[factor["factor"]],
+        document=document, factor=factor["factor"], definition=CLARIFIED.get(factor["factor"], FACTORS[factor["factor"]]),
         quote=" ".join(factor["quote"].split()),
     )
     parsed, raw, stats = call_model(model, question, client, system=SYSTEM, schema=SCHEMA)
