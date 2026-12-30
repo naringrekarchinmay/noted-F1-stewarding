@@ -188,3 +188,17 @@ def test_the_watcher_only_processes_the_current_season(con):
     cycle(con, SATURDAY, run=run_with_args, model_up=lambda: True, post=None, deploy=False)
     model_steps = [c for c in calls if c[0] in ("extract", "check", "precedent", "brief")]
     assert all(c[-2:] == ["--season", "2026"] for c in model_steps) and len(model_steps) == 4
+
+
+def test_fetching_the_latest_event_moves_the_earlier_ones_down(con, tmp_path, monkeypatch):
+    from noted import cli, fetch
+
+    listed = [fetch.Event(3, 2026, "Qatar Grand Prix", 0), fetch.Event(2, 2026, "Las Vegas Grand Prix", 1),
+              fetch.Event(1, 2026, "São Paulo Grand Prix", 2)]
+    read = []
+    monkeypatch.setattr(fetch, "list_events", lambda site, season: listed)
+    monkeypatch.setattr(fetch, "list_documents", lambda site, event_id: read.append(event_id) or [])
+    cli._fetch(con, None, tmp_path, 2026, "", False, False, 60, set(), latest=True)
+    assert read == [3]  # only the newest event's documents are asked for
+    assert watch.latest_event(con, 2026)["id"] == 3
+    assert [r[0] for r in con.execute("SELECT id FROM events ORDER BY position")] == [3, 2, 1]

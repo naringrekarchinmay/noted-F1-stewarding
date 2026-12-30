@@ -54,14 +54,15 @@ def _fetch(con, site, root, season, event, all_pdfs, listings_only, limit, kinds
     if latest:
         wanted = sorted(events, key=lambda e: e.position)[:1]
     typer.echo(f"{season}: {len(events)} events listed, {len(wanted)} selected")
+    # Every event, not only the wanted ones: a new race moves all the earlier ones down.
+    con.executemany(
+        "INSERT INTO events (id, season, name, position) VALUES (?, ?, ?, ?) "
+        "ON CONFLICT(id) DO UPDATE SET season=excluded.season, name=excluded.name, "
+        "position=excluded.position",
+        [(ev.id, ev.season, ev.name, ev.position) for ev in events],
+    )
+    con.commit()
     for ev in wanted:
-        con.execute(
-            "INSERT INTO events (id, season, name, position) VALUES (?, ?, ?, ?) "
-            "ON CONFLICT(id) DO UPDATE SET season=excluded.season, name=excluded.name, "
-            "position=excluded.position",
-            (ev.id, ev.season, ev.name, ev.position),
-        )
-        con.commit()
         rows = fetching.list_documents(site, ev.id)
         downloaded = failed = 0
         for row in rows:
