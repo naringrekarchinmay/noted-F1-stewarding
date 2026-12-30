@@ -112,6 +112,20 @@ def test_infringement_links_current_season_articles_to_their_page_or_the_pdf():
 
 
 
+@pytest.mark.parametrize("penalties, choice", [
+    ([], "NFA"), ([{"kind": "time", "value": 5.0}], "5 s"), ([{"kind": "time", "value": 10.0}], "10 s"),
+    ([{"kind": "time", "value": 20.0}], ""), ([{"kind": "grid_drop", "value": 1.0}], "Grid drop"),
+    ([{"kind": "drive_through", "value": None}], "Drive-thru"), ([{"kind": "stop_go", "value": 10.0}], "Stop-go"),
+    ([{"kind": "fine", "value": 500000.0}], "Fine"), ([{"kind": "pit_lane_start", "value": None}], ""),
+])
+def test_matching_choice_names_the_stewards_own_button_or_none(penalties, choice):
+    from dataclasses import replace
+
+    from noted.site import matching_choice
+
+    assert matching_choice(replace(_brief_data()[0], penalties=penalties)) == choice
+
+
 def test_vote_sync_is_off_unless_an_endpoint_is_given():
     from noted.site import ruling_page
 

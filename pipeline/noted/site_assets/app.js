@@ -22,10 +22,10 @@
     },
   };
 
-  function compare(mine, theirs) {
-    const d = mine - theirs;
-    if (Math.abs(d) < 0.5) return "same";
-    return d > 0 ? "harsher" : "lighter";
+  // match: the button for the stewards' own penalty, or "" when none fits it
+  function compare(choice, match, theirs) {
+    if (choice === match) return "same";
+    return WEIGHT[choice] > theirs ? "harsher" : "lighter";
   }
 
   // ------------------------------------------------------------ steward mode
@@ -77,6 +77,7 @@
     const id = section.dataset.id;
     const answer = section.dataset.answer;
     const theirs = Number(section.dataset.weight || 0);
+    const match = section.dataset.match;
     const result = section.querySelector(".steward__result");
     const buttons = [...section.querySelectorAll("[data-choice]")];
 
@@ -88,9 +89,7 @@
         b.setAttribute("aria-pressed", String(b.dataset.choice === choice));
       });
       section.querySelector("[data-reveal]").hidden = true;
-      // the stewards' own penalty, marked in the grid: the choice nearest their weight
-      const nearest = buttons.reduce((a, b) => Math.abs(WEIGHT[b.dataset.choice] - theirs) < Math.abs(WEIGHT[a.dataset.choice] - theirs) ? b : a);
-      nearest.classList.add("is-answer");
+      buttons.find((b) => b.dataset.choice === match)?.classList.add("is-answer");
       const scale = article.querySelector(".scale");
       if (choice && scale) {
         const you = document.createElement("span");
@@ -100,7 +99,7 @@
         scale.append(you);
       }
       if (choice) {
-        const verdict = compare(WEIGHT[choice], theirs);
+        const verdict = compare(choice, match, theirs);
         const words = { same: "You ruled the same as the stewards.", harsher: "You were harsher than the stewards.", lighter: "You were more lenient than the stewards." };
         result.innerHTML = `You: <b>${choice}</b> · Stewards: <b>${answer}</b>. ${words[verdict]}`;
         result.dataset.verdict = verdict;
@@ -111,6 +110,7 @@
 
     const saved = store.all()[id];
     if (saved) {
+      if (saved.choice) store.put(id, { ...saved, verdict: compare(saved.choice, match, theirs) }); // older picks were scored too loosely
       reveal(saved.choice);
       friends(section, id, saved.choice && !saved.sent ? saved.choice : null); // a pick made before the site went live
       return;
@@ -118,7 +118,7 @@
     article.classList.add("is-ruling");
     buttons.forEach((b) => b.addEventListener("click", () => {
       const choice = b.dataset.choice;
-      store.put(id, { choice, theirs, verdict: compare(WEIGHT[choice], theirs), at: Date.now() });
+      store.put(id, { choice, theirs, verdict: compare(choice, match, theirs), at: Date.now() });
       reveal(choice);
       friends(section, id, choice);
     }));

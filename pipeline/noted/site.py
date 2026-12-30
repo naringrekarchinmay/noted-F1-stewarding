@@ -89,6 +89,18 @@ def verdict(incident: Incident) -> tuple[str, str, float]:
     return short, severity, weight
 
 
+CHOICES = ("NFA", "Warning", "Reprimand", "Fine", "5 s", "10 s", "Drive-thru", "Stop-go", "Grid drop", "DSQ")
+CHOICE_OF = {"none": "NFA", "warning": "Warning", "reprimand": "Reprimand", "fine": "Fine", "drive_through": "Drive-thru",
+             "stop_go": "Stop-go", "grid_drop": "Grid drop", "disqualification": "DSQ"}
+
+
+def matching_choice(incident: Incident) -> str:
+    """The steward-mode button for the stewards' own penalty; empty when none fits (a pit lane start, say)."""
+    kind, value = main_penalty(incident)
+    choice = f"{value or 0:g} s" if kind == "time" else CHOICE_OF.get(kind, "")
+    return choice if choice in CHOICES else ""
+
+
 def stamp(incident: Incident) -> str:
     text, severity, _ = verdict(incident)
     full = describe(*main_penalty(incident))
@@ -432,12 +444,12 @@ def ruling_page(i: Incident, data: dict, replay: dict | None) -> str:
     severity = verdict(i)[1]
     votes = f' data-votes="{escape(data["votes"])}"' if data.get("votes") else ""
     steward = (f'<section class="steward" data-steward data-id="{i.id}" data-answer="{escape(verdict(i)[0])}" '
-               f'data-weight="{verdict(i)[2]}" data-severity="{severity}"{votes}>'
+               f'data-weight="{verdict(i)[2]}" data-match="{matching_choice(i)}" data-severity="{severity}"{votes}>'
                '<h2 class="field__label">Your ruling</h2>'
                '<p class="note">Decide before you see what the stewards did.</p>'
                '<div class="choices" role="group" aria-label="Your penalty">'
                + "".join(f'<button type="button" class="choice" data-choice="{c}">{c}</button>'
-                         for c in ("NFA", "Warning", "Reprimand", "Fine", "5 s", "10 s", "Drive-thru", "Stop-go", "Grid drop", "DSQ"))
+                         for c in CHOICES)
                + '</div><p class="steward__result" aria-live="polite"></p>'
                + ('<p class="steward__friends" aria-live="polite" hidden></p>' if votes else '')
                + '<button type="button" class="reveal" data-reveal>Skip to the decision</button></section>')
